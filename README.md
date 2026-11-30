@@ -19,5 +19,5 @@
 npm install
 npm run dev      # 本地预览
 npm test         # RFC 6238 测试向量
-npm run deploy   # 部署到 Cloudflare
+npm run deploy   # 手动部署到 Cloudflare（推送到 main 会自动部署）
 ```
