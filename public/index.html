@@ -5,149 +5,362 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0b10" media="(prefers-color-scheme: dark)">
 <title>2FA 验证码</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%236366f1'/><stop offset='1' stop-color='%238b5cf6'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(%23g)'/><rect x='20' y='29' width='24' height='18' rx='4' fill='white'/><path d='M25 29v-5a7 7 0 0 1 14 0v5' stroke='white' stroke-width='4' fill='none'/></svg>">
 <style>
   :root {
-    --bg: #f5f6f8; --card: #ffffff; --text: #111827; --muted: #6b7280; --border: #e5e7eb;
-    --accent: #2563eb; --accent-soft: #dbeafe; --danger: #dc2626; --ok: #16a34a; --warn: #f59e0b;
-    --code-bg: #f3f4f6; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
+    --bg: #f6f7fb;
+    --bg-glow-1: rgba(99, 102, 241, .14);
+    --bg-glow-2: rgba(236, 72, 153, .08);
+    --surface: rgba(255, 255, 255, .78);
+    --surface-solid: #ffffff;
+    --surface-2: #f1f2f7;
+    --line: rgba(15, 23, 42, .08);
+    --line-strong: rgba(15, 23, 42, .14);
+    --text: #0f172a;
+    --text-2: #475569;
+    --text-3: #94a3b8;
+    --brand: #6366f1;
+    --brand-2: #8b5cf6;
+    --brand-soft: rgba(99, 102, 241, .1);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, .1);
+    --shadow: 0 1px 1px rgba(15, 23, 42, .03), 0 8px 24px -8px rgba(15, 23, 42, .1);
+    --shadow-lg: 0 1px 1px rgba(15, 23, 42, .03), 0 24px 48px -16px rgba(15, 23, 42, .18);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0b0d12; --card: #151821; --text: #e5e7eb; --muted: #9ca3af; --border: #262a36;
-      --accent: #60a5fa; --accent-soft: #1e293b; --danger: #f87171; --ok: #4ade80; --warn: #fbbf24;
-      --code-bg: #1c2030; --shadow: none;
+      --bg: #0a0b10;
+      --bg-glow-1: rgba(99, 102, 241, .2);
+      --bg-glow-2: rgba(236, 72, 153, .08);
+      --surface: rgba(22, 24, 33, .72);
+      --surface-solid: #161821;
+      --surface-2: #1d2030;
+      --line: rgba(255, 255, 255, .07);
+      --line-strong: rgba(255, 255, 255, .13);
+      --text: #f1f5f9;
+      --text-2: #a5adc0;
+      --text-3: #646b80;
+      --brand: #818cf8;
+      --brand-2: #a78bfa;
+      --brand-soft: rgba(129, 140, 248, .14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, .14);
+      --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 8px 24px -8px rgba(0, 0, 0, .5);
+      --shadow-lg: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 24px 48px -16px rgba(0, 0, 0, .6);
+      color-scheme: dark;
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { min-height: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 15% -10%, var(--bg-glow-1), transparent 60%),
+      radial-gradient(700px 500px at 100% 0%, var(--bg-glow-2), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
-  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; }
-  header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-  header h1 { font-size: 22px; margin: 0; letter-spacing: .5px; }
-  header span { color: var(--muted); font-size: 13px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+  svg { display: block; }
+  main { max-width: 560px; margin: 0 auto; padding: max(48px, env(safe-area-inset-top)) 16px 48px; }
+
+  /* ---------- header ---------- */
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 13px; flex: none; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    box-shadow: 0 8px 20px -6px rgba(99, 102, 241, .55), inset 0 1px 0 rgba(255, 255, 255, .25);
+  }
+  .brand h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.3px; line-height: 1.2; }
+  .brand p { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+  .badge {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2);
+    padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); white-space: nowrap;
+  }
+  .badge i { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .18); }
+
+  /* ---------- input ---------- */
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .panel.drop { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft), var(--shadow-lg); }
+  .field { position: relative; padding: 6px; }
   textarea {
-    width: 100%; min-height: 84px; resize: vertical; padding: 12px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--bg); color: var(--text);
-    font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; outline: none;
+    display: block; width: 100%; min-height: 64px; max-height: 240px; resize: none; border: 0; outline: none;
+    background: transparent; color: var(--text); padding: 14px 14px 6px;
+    font: 500 17px/1.5 var(--mono); letter-spacing: .3px;
   }
-  textarea:focus { border-color: var(--accent); }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-  button, .btn {
-    appearance: none; border: 1px solid var(--border); background: var(--card); color: var(--text);
-    padding: 8px 14px; border-radius: 9px; font: inherit; font-size: 14px; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px; transition: background .15s, border-color .15s;
+  textarea::placeholder { color: var(--text-3); font-family: inherit; font-weight: 400; letter-spacing: 0; }
+  .toolbar { display: flex; align-items: center; gap: 4px; padding: 6px 8px 8px; }
+  .icon-btn {
+    appearance: none; border: 0; background: transparent; color: var(--text-2); cursor: pointer;
+    height: 36px; min-width: 36px; padding: 0 10px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font: inherit; font-size: 13px; transition: background .15s, color .15s;
   }
-  button:hover, .btn:hover { border-color: var(--accent); }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button.primary:hover { filter: brightness(1.08); }
-  .hint { color: var(--muted); font-size: 13px; margin-top: 10px; }
-  .hint code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
-  .error { color: var(--danger); font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
-  #results { display: grid; gap: 12px; margin-top: 16px; }
-  .acc { position: relative; }
-  .acc .name { font-weight: 600; font-size: 15px; word-break: break-all; }
-  .acc .name small { color: var(--muted); font-weight: 400; margin-left: 6px; }
-  .codeline { display: flex; align-items: center; gap: 14px; margin: 8px 0 4px; }
-  .code {
-    font: 600 40px/1.1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 4px;
-    cursor: pointer; user-select: all; color: var(--accent);
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+  .icon-btn.on { background: var(--brand-soft); color: var(--brand); }
+  .icon-btn .lbl { display: inline; }
+  .spacer { flex: 1; }
+  .go {
+    appearance: none; border: 0; cursor: pointer; height: 38px; padding: 0 18px; border-radius: 11px;
+    display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 14px; font-weight: 600; color: #fff;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    box-shadow: 0 6px 16px -6px rgba(99, 102, 241, .6), inset 0 1px 0 rgba(255, 255, 255, .2);
+    transition: transform .1s, filter .15s;
   }
-  .code.low { color: var(--danger); }
-  .next { color: var(--muted); font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .ring { width: 38px; height: 38px; flex: none; margin-left: auto; position: relative; }
-  .ring svg { transform: rotate(-90deg); }
-  .ring circle { fill: none; stroke-width: 4; }
-  .ring .bg { stroke: var(--border); }
-  .ring .fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
-  .ring.low .fg { stroke: var(--danger); }
-  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
-  details { margin-top: 8px; }
-  summary { cursor: pointer; color: var(--muted); font-size: 13px; user-select: none; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0 0; font-size: 13px; }
-  dt { color: var(--muted); }
-  dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
-  .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .acts button { padding: 5px 10px; font-size: 13px; }
-  .toast {
-    position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(20px); opacity: 0;
-    background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-size: 14px;
-    transition: all .2s; pointer-events: none; z-index: 10;
+  .go:hover { filter: brightness(1.07); }
+  .go:active { transform: scale(.97); }
+
+  .opts {
+    display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 14px 14px;
   }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .drop { outline: 2px dashed var(--accent); outline-offset: 4px; }
-  #cam { display: none; margin-top: 12px; }
-  #cam video { width: 100%; border-radius: 10px; background: #000; max-height: 360px; object-fit: cover; }
-  .opts { display: none; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--muted); }
-  .opts.show { display: flex; }
-  .opts label { display: inline-flex; align-items: center; gap: 4px; }
+  .opts.show { display: grid; }
+  .opts label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-3); }
   .opts select, .opts input {
-    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; font: inherit;
+    appearance: none; width: 100%; height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--text); font: 500 14px var(--mono); outline: none;
   }
-  .opts input { width: 64px; }
-  footer { margin-top: 28px; color: var(--muted); font-size: 12px; text-align: center; }
-  footer a { color: inherit; }
-  @media (max-width: 480px) { .code { font-size: 34px; letter-spacing: 3px; } }
+  .opts select:focus, .opts input:focus { border-color: var(--brand); }
+  .opts select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+
+  #cam { display: none; padding: 0 14px 14px; }
+  .cam-wrap { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
+  .cam-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam-frame {
+    position: absolute; inset: 18%; border-radius: 16px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, .45); outline: 2px solid rgba(255, 255, 255, .85);
+  }
+  .cam-close {
+    position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(0, 0, 0, .5); color: #fff; display: grid; place-items: center; backdrop-filter: blur(8px);
+  }
+
+  .error {
+    display: none; margin: 0 14px 14px; padding: 10px 12px; border-radius: 12px; font-size: 13px;
+    color: var(--danger); background: var(--danger-soft); align-items: flex-start; gap: 8px;
+  }
+  .error.show { display: flex; }
+
+  /* ---------- results ---------- */
+  #results { display: grid; gap: 14px; margin-top: 18px; }
+  .acc {
+    position: relative; overflow: hidden; padding: 18px 20px 20px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  }
+  .acc-head { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 10px; flex: none; display: grid; place-items: center;
+    font-weight: 700; font-size: 15px; color: #fff; text-transform: uppercase;
+  }
+  .who { min-width: 0; flex: 1; }
+  .who b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who span { display: block; font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .more { color: var(--text-3); }
+
+  .code-row { display: flex; align-items: flex-end; gap: 16px; margin-top: 16px; }
+  .code {
+    appearance: none; border: 0; background: none; padding: 0; cursor: pointer; color: var(--text);
+    font: 600 46px/1 var(--mono); letter-spacing: 2px; display: flex; gap: 14px; font-variant-numeric: tabular-nums;
+    transition: color .3s;
+  }
+  .code:active { transform: scale(.98); }
+  .code.long { font-size: 38px; gap: 10px; }
+  .code.low { color: var(--danger); }
+  .side { margin-left: auto; text-align: right; padding-bottom: 4px; flex: none; }
+  .secs { font: 600 22px/1 var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .secs small { font-size: 12px; font-weight: 500; color: var(--text-3); margin-left: 2px; }
+  .next { margin-top: 6px; font: 500 12.5px/1 var(--mono); color: var(--text-3); white-space: nowrap; }
+
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--line); }
+  .bar i {
+    display: block; height: 100%; width: 100%; transform-origin: left;
+    background: linear-gradient(90deg, var(--brand), var(--brand-2)); transition: transform 1s linear;
+  }
+  .bar.low i { background: var(--danger); }
+
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .chip {
+    appearance: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--text-2);
+    height: 32px; padding: 0 12px; border-radius: 9px; font: inherit; font-size: 12.5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: all .15s;
+  }
+  .chip:hover { color: var(--text); border-color: var(--line-strong); }
+  .chip.primary { background: var(--brand-soft); color: var(--brand); border-color: transparent; }
+  .chip.primary:hover { filter: brightness(1.05); }
+
+  .details { display: none; margin-top: 14px; border-top: 1px dashed var(--line-strong); padding-top: 14px; }
+  .acc.open .details { display: block; }
+  .kv { display: grid; grid-template-columns: 56px 1fr auto; gap: 8px 12px; align-items: center; font-size: 13px; }
+  .kv dt { color: var(--text-3); }
+  .kv dd { margin: 0; font-family: var(--mono); font-size: 12.5px; word-break: break-all; color: var(--text); }
+  .kv .mini { appearance: none; border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 4px; border-radius: 6px; }
+  .kv .mini:hover { color: var(--brand); background: var(--brand-soft); }
+
+  /* ---------- empty / tips ---------- */
+  .tips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .tip {
+    padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .tip .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); margin-bottom: 10px; }
+  .tip b { display: block; font-size: 13.5px; font-weight: 600; }
+  .tip p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
+  .tip code { font-family: var(--mono); font-size: 11.5px; color: var(--text); background: var(--surface-2); padding: 1px 5px; border-radius: 5px; word-break: break-all; }
+
+  footer { margin-top: 36px; text-align: center; font-size: 12px; color: var(--text-3); display: flex; justify-content: center; gap: 6px; align-items: center; flex-wrap: wrap; }
+  footer a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+  footer a:hover { color: var(--text-2); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 20;
+    transform: translate(-50%, 16px) scale(.96); opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
+    background: var(--text); color: var(--bg); font-size: 13.5px; font-weight: 500;
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .35); transition: all .22s cubic-bezier(.2, .8, .2, 1);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+  @media (max-width: 520px) {
+    main { padding-top: 28px; }
+    .brand { margin-bottom: 20px; }
+    .code { font-size: 38px; gap: 10px; letter-spacing: 1px; }
+    .code.long { font-size: 29px; gap: 8px; letter-spacing: 0; }
+    .icon-btn .lbl { display: none; }
+    .tips { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 360px) { .code { font-size: 32px; } .code.long { font-size: 25px; } .badge { display: none; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17l9-10"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h0"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v0M17 21h4v-4M14 18v3"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+</svg>
+
 <main>
-  <header>
-    <h1>🔐 2FA 验证码</h1>
-    <span>TOTP · 本地计算</span>
+  <header class="brand">
+    <div class="logo"><svg width="22" height="22"><use href="#i-lock"/></svg></div>
+    <div>
+      <h1>2FA 验证码</h1>
+      <p>粘贴密钥，立即生成动态验证码</p>
+    </div>
+    <span class="badge"><i></i>本地计算</span>
   </header>
 
-  <div class="card" id="box">
-    <textarea id="input" placeholder="粘贴 2FA 密钥，例如 JBSWY3DPEHPK3PXP&#10;也支持 otpauth://totp/... 链接、Google 验证器导出的 otpauth-migration://... 链接&#10;可直接粘贴 / 拖入二维码图片" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-    <div class="row">
-      <button class="primary" id="go">获取验证码</button>
-      <label class="btn" for="file">🖼️ 识别二维码<input id="file" type="file" accept="image/*" hidden></label>
-      <button id="scan">📷 扫码</button>
-      <button id="toggleOpts" title="高级参数">⚙️</button>
-      <button id="clear">清空</button>
+  <section class="panel" id="box">
+    <div class="field">
+      <textarea id="input" rows="1" placeholder="粘贴 2FA 密钥、otpauth 链接或二维码图片" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    </div>
+    <div class="toolbar">
+      <label class="icon-btn" title="上传二维码图片"><svg width="18" height="18"><use href="#i-image"/></svg><span class="lbl">图片</span><input id="file" type="file" accept="image/*" hidden></label>
+      <button class="icon-btn" id="scan" title="摄像头扫码"><svg width="18" height="18"><use href="#i-scan"/></svg><span class="lbl">扫码</span></button>
+      <button class="icon-btn" id="toggleOpts" title="高级参数"><svg width="18" height="18"><use href="#i-sliders"/></svg><span class="lbl">参数</span></button>
+      <button class="icon-btn" id="clear" title="清空" hidden><svg width="18" height="18"><use href="#i-x"/></svg></button>
+      <span class="spacer"></span>
+      <button class="go" id="go">生成<svg width="16" height="16"><use href="#i-arrow"/></svg></button>
     </div>
     <div class="opts" id="opts">
-      <label>位数 <select id="digits"><option value="">自动</option><option>6</option><option>7</option><option>8</option></select></label>
-      <label>周期 <input id="period" type="number" min="1" placeholder="30"> 秒</label>
-      <label>算法 <select id="algo"><option value="">自动</option><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></label>
+      <label>位数<select id="digits"><option value="">自动</option><option>6</option><option>7</option><option>8</option></select></label>
+      <label>周期（秒）<input id="period" type="number" min="1" inputmode="numeric" placeholder="30"></label>
+      <label>算法<select id="algo"><option value="">自动</option><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></label>
     </div>
-    <div id="cam"><video id="video" playsinline muted></video><div class="row"><button id="stopScan">停止扫码</button></div></div>
-    <div class="error" id="err"></div>
-    <div class="hint">
-      快捷用法：直接访问 <code id="exUrl"></code><br>
-      命令行：<code id="exCurl"></code>
+    <div id="cam">
+      <div class="cam-wrap">
+        <video id="video" playsinline muted></video>
+        <div class="cam-frame"></div>
+        <button class="cam-close" id="stopScan" title="关闭"><svg width="16" height="16"><use href="#i-x"/></svg></button>
+      </div>
     </div>
-  </div>
+    <div class="error" id="err"><svg width="16" height="16" style="flex:none;margin-top:2px"><use href="#i-alert"/></svg><span></span></div>
+  </section>
 
   <div id="results"></div>
 
-  <footer>密钥只在你的浏览器内计算，不会上传或保存。 · <a href="https://github.com/zhenrongzhu/2fa" target="_blank" rel="noopener">GitHub</a></footer>
+  <section class="tips" id="tips">
+    <div class="tip">
+      <div class="ic"><svg width="16" height="16"><use href="#i-globe"/></svg></div>
+      <b>网址直达</b>
+      <p>访问 <code class="ex-url"></code> 即可查看</p>
+    </div>
+    <div class="tip">
+      <div class="ic"><svg width="16" height="16"><use href="#i-term"/></svg></div>
+      <b>命令行</b>
+      <p><code class="ex-curl"></code> 返回纯文本</p>
+    </div>
+    <div class="tip">
+      <div class="ic"><svg width="16" height="16"><use href="#i-qr"/></svg></div>
+      <b>识别二维码</b>
+      <p>上传、拖入、粘贴图片或用摄像头扫码</p>
+    </div>
+    <div class="tip">
+      <div class="ic"><svg width="16" height="16"><use href="#i-key"/></svg></div>
+      <b>解析密钥</b>
+      <p>支持 otpauth 链接与 Google 验证器批量导出</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>密钥仅在浏览器中计算，不上传、不保存</span>
+    <span>·</span>
+    <a href="https://github.com/zhenrongzhu/2fa" target="_blank" rel="noopener"><svg width="13" height="13"><use href="#i-gh"/></svg>GitHub</a>
+  </footer>
 </main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"><svg width="16" height="16"><use href="#i-check"/></svg><span></span></div>
 
 <script type="module">
 import { parseInput, totp, cleanSecret } from '/totp.js';
 
 const $ = (id) => document.getElementById(id);
-const input = $('input'), results = $('results'), err = $('err');
+const input = $('input'), results = $('results'), errBox = $('err'), tips = $('tips');
 const origin = location.origin;
-$('exUrl').textContent = origin + '/你的密钥';
-$('exCurl').textContent = 'curl ' + origin + '/你的密钥';
+const host = location.host;
+document.querySelector('.ex-url').textContent = host + '/密钥';
+document.querySelector('.ex-curl').textContent = 'curl ' + host + '/密钥';
 
 let accounts = [];
 let timer = null;
 
+function setError(msg) {
+  errBox.querySelector('span').textContent = msg || '';
+  errBox.classList.toggle('show', !!msg);
+}
+
 function toast(msg) {
   const t = $('toast');
-  t.textContent = msg;
+  t.querySelector('span').textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 1400);
+  toast._t = setTimeout(() => t.classList.remove('show'), 1500);
 }
 
 async function copy(text, msg = '已复制') {
@@ -164,8 +377,22 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function fmt(code) {
-  return code.length === 6 ? code.slice(0, 3) + ' ' + code.slice(3) : code.length === 8 ? code.slice(0, 4) + ' ' + code.slice(4) : code;
+function groups(code) {
+  if (code.length === 6) return [code.slice(0, 3), code.slice(3)];
+  if (code.length === 8) return [code.slice(0, 4), code.slice(4)];
+  return [code];
+}
+
+function hue(str) {
+  let h = 0;
+  for (const c of str) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return h;
+}
+
+function autosize() {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 240) + 'px';
+  $('clear').hidden = !input.value;
 }
 
 function overrides() {
@@ -186,11 +413,16 @@ function buildUri(a) {
   return `otpauth://totp/${label}?${p}`;
 }
 
-function run(text, { updateUrl = true } = {}) {
-  err.textContent = '';
+function reset() {
   results.innerHTML = '';
   clearInterval(timer);
   accounts = [];
+  tips.hidden = false;
+}
+
+function run(text, { updateUrl = true } = {}) {
+  setError('');
+  reset();
   const value = (text ?? input.value).trim();
   if (!value) return;
   try {
@@ -203,48 +435,55 @@ function run(text, { updateUrl = true } = {}) {
     }));
     if (!accounts.length) throw new Error('没有找到账户');
   } catch (e) {
-    err.textContent = '⚠️ ' + e.message;
+    setError(e.message);
     return;
   }
+  tips.hidden = true;
 
   accounts.forEach((a, i) => {
-    const el = document.createElement('div');
-    el.className = 'card acc';
-    const name = a.issuer || a.account ? `${esc(a.issuer || a.account)}${a.issuer && a.account ? `<small>${esc(a.account)}</small>` : ''}` : '验证码';
+    const el = document.createElement('article');
+    el.className = 'acc';
+    const title = a.issuer || a.account || '验证码';
+    const sub = a.issuer && a.account ? a.account : (a.issuer || a.account ? '' : a.secret.slice(0, 4) + '••••' + a.secret.slice(-4));
+    const h = hue(title + a.secret);
     const shareUrl = origin + '/' + a.secret + (a.digits !== 6 || a.period !== 30 || a.algorithm !== 'SHA1'
       ? `?digits=${a.digits}&period=${a.period}&algorithm=${a.algorithm}` : '');
+    const tag = [a.algorithm !== 'SHA1' && a.algorithm, a.digits !== 6 && a.digits + ' 位', a.period !== 30 && a.period + ' 秒', a.type === 'hotp' && 'HOTP'].filter(Boolean).join(' · ');
     el.innerHTML = `
-      <div class="name">${name}${a.type === 'hotp' ? ' <small>(HOTP，按 TOTP 计算)</small>' : ''}</div>
-      <div class="codeline">
-        <div class="code" data-i="${i}" title="点击复制">------</div>
-        <div class="next" title="下一个验证码"></div>
-        <div class="ring"><svg width="38" height="38"><circle class="bg" cx="19" cy="19" r="16"/><circle class="fg" cx="19" cy="19" r="16" stroke-dasharray="100.53" stroke-dashoffset="0"/></svg><b></b></div>
+      <div class="acc-head">
+        <div class="avatar" style="background:linear-gradient(135deg,hsl(${h} 70% 58%),hsl(${(h + 40) % 360} 70% 52%))">${esc((title.match(/[\p{L}\p{N}]/u) || ['#'])[0])}</div>
+        <div class="who"><b>${esc(title)}</b>${sub || tag ? `<span>${esc([sub, tag].filter(Boolean).join(' · '))}</span>` : ''}</div>
+      </div>
+      <div class="code-row">
+        <button class="code${a.digits > 6 ? ' long' : ''}" title="点击复制"></button>
+        <div class="side">
+          <div class="secs"><span class="s">--</span><small>s</small></div>
+          <div class="next"></div>
+        </div>
       </div>
       <div class="acts">
-        <button data-act="copy">复制验证码</button>
-        <button data-act="secret">复制密钥</button>
-        <button data-act="uri">复制 otpauth 链接</button>
-        <button data-act="link">复制快捷网址</button>
+        <button class="chip primary" data-act="copy"><svg width="14" height="14"><use href="#i-copy"/></svg>复制验证码</button>
+        <button class="chip" data-act="link"><svg width="14" height="14"><use href="#i-link"/></svg>快捷网址</button>
+        <button class="chip" data-act="info"><svg width="14" height="14"><use href="#i-info"/></svg>密钥详情</button>
       </div>
-      <details>
-        <summary>密钥详情（解析结果）</summary>
-        <dl>
-          ${a.issuer ? `<dt>发行方</dt><dd>${esc(a.issuer)}</dd>` : ''}
-          ${a.account ? `<dt>账户</dt><dd>${esc(a.account)}</dd>` : ''}
-          <dt>密钥</dt><dd>${esc(a.secret)}</dd>
-          <dt>算法</dt><dd>${esc(a.algorithm)}</dd>
-          <dt>位数</dt><dd>${a.digits}</dd>
-          <dt>周期</dt><dd>${a.period} 秒</dd>
-          <dt>链接</dt><dd>${esc(buildUri(a))}</dd>
+      <div class="details">
+        <dl class="kv">
+          ${a.issuer ? `<dt>发行方</dt><dd>${esc(a.issuer)}</dd><span></span>` : ''}
+          ${a.account ? `<dt>账户</dt><dd>${esc(a.account)}</dd><span></span>` : ''}
+          <dt>密钥</dt><dd>${esc(a.secret)}</dd><button class="mini" data-act="secret" title="复制"><svg width="14" height="14"><use href="#i-copy"/></svg></button>
+          <dt>参数</dt><dd>${esc(a.algorithm)} · ${a.digits} 位 · ${a.period} 秒</dd><span></span>
+          <dt>链接</dt><dd>${esc(buildUri(a))}</dd><button class="mini" data-act="uri" title="复制"><svg width="14" height="14"><use href="#i-copy"/></svg></button>
         </dl>
-      </details>`;
+      </div>
+      <div class="bar"><i></i></div>`;
     el.querySelector('.code').onclick = () => copy(a.current, '验证码已复制');
-    el.querySelector('.acts').onclick = (ev) => {
-      const act = ev.target.dataset.act;
+    el.onclick = (ev) => {
+      const act = ev.target.closest('[data-act]')?.dataset.act;
       if (act === 'copy') copy(a.current, '验证码已复制');
       if (act === 'secret') copy(a.secret, '密钥已复制');
-      if (act === 'uri') copy(buildUri(a), '链接已复制');
+      if (act === 'uri') copy(buildUri(a), 'otpauth 链接已复制');
       if (act === 'link') copy(shareUrl, '快捷网址已复制');
+      if (act === 'info') el.classList.toggle('open');
     };
     a.el = el;
     results.appendChild(el);
@@ -263,21 +502,28 @@ async function tick() {
   const now = Date.now();
   for (const a of accounts) {
     try {
-      const r = await totp(a.secret, { digits: a.digits, period: a.period, algorithm: a.algorithm, time: now });
-      const n = await totp(a.secret, { digits: a.digits, period: a.period, algorithm: a.algorithm, time: now + a.period * 1000 });
-      a.current = r.code;
+      const opt = { digits: a.digits, period: a.period, algorithm: a.algorithm };
+      const r = await totp(a.secret, { ...opt, time: now });
+      const n = await totp(a.secret, { ...opt, time: now + a.period * 1000 });
       const low = r.remaining <= 5;
       const codeEl = a.el.querySelector('.code');
-      codeEl.textContent = fmt(r.code);
+      if (a.current !== r.code) {
+        codeEl.innerHTML = groups(r.code).map((g) => `<span>${g}</span>`).join('');
+        a.current = r.code;
+      }
       codeEl.classList.toggle('low', low);
-      a.el.querySelector('.next').textContent = '→ ' + fmt(n.code);
-      const ring = a.el.querySelector('.ring');
-      ring.classList.toggle('low', low);
-      ring.querySelector('b').textContent = r.remaining;
-      ring.querySelector('.fg').style.strokeDashoffset = String(100.53 * (1 - r.remaining / r.period));
+      a.el.querySelector('.s').textContent = r.remaining;
+      a.el.querySelector('.next').textContent = '下一个 ' + groups(n.code).join(' ');
+      const bar = a.el.querySelector('.bar');
+      bar.classList.toggle('low', low);
+      const fill = bar.querySelector('i');
+      const ratio = (r.remaining - 1) / r.period;
+      // 新周期开始时瞬间回满，不做倒退动画
+      if (r.remaining === r.period) { fill.style.transition = 'none'; fill.style.transform = 'scaleX(1)'; fill.offsetWidth; fill.style.transition = ''; }
+      fill.style.transform = `scaleX(${Math.max(0, ratio)})`;
     } catch (e) {
-      a.el.querySelector('.code').textContent = '错误';
-      err.textContent = '⚠️ ' + e.message;
+      a.el.querySelector('.code').textContent = '------';
+      setError(e.message);
     }
   }
 }
@@ -290,7 +536,7 @@ function loadJsQR() {
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
     s.onload = () => resolve(window.jsQR);
-    s.onerror = () => reject(new Error('二维码识别库加载失败'));
+    s.onerror = () => { jsQRPromise = null; reject(new Error('二维码识别库加载失败，请检查网络')); };
     document.head.appendChild(s);
   }));
 }
@@ -315,8 +561,15 @@ async function decodeImageData(img) {
   return jsQR(d.data, d.width, d.height, { inversionAttempts: 'attemptBoth' })?.data || null;
 }
 
+function useText(text, msg) {
+  input.value = text;
+  autosize();
+  run();
+  toast(msg);
+}
+
 async function handleImage(file) {
-  err.textContent = '';
+  setError('');
   try {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -324,32 +577,32 @@ async function handleImage(file) {
     const text = await decodeImageData(img);
     URL.revokeObjectURL(url);
     if (!text) throw new Error('没有在图片中识别到二维码');
-    input.value = text;
-    run();
-    toast('二维码识别成功');
+    useText(text, '二维码识别成功');
   } catch (e) {
-    err.textContent = '⚠️ ' + e.message;
+    setError(e.message);
   }
 }
 
 let stream = null;
 async function startScan() {
-  err.textContent = '';
+  if (stream) return stopScan();
+  setError('');
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
   } catch {
-    err.textContent = '⚠️ 无法打开摄像头（需要 HTTPS 和摄像头权限）';
+    setError('无法打开摄像头，请检查浏览器的摄像头权限');
     return;
   }
   const v = $('video');
   v.srcObject = stream;
   await v.play();
   $('cam').style.display = 'block';
+  $('scan').classList.add('on');
   const loop = async () => {
     if (!stream) return;
     if (v.readyState >= 2) {
       const text = await decodeImageData(v).catch(() => null);
-      if (text) { stopScan(); input.value = text; run(); toast('扫码成功'); return; }
+      if (text) { stopScan(); useText(text, '扫码成功'); return; }
     }
     setTimeout(loop, 250);
   };
@@ -359,21 +612,26 @@ function stopScan() {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
   $('cam').style.display = 'none';
+  $('scan').classList.remove('on');
 }
 
 // ---------- 事件 ----------
 $('go').onclick = () => run();
-$('clear').onclick = () => { input.value = ''; results.innerHTML = ''; err.textContent = ''; clearInterval(timer); accounts = []; history.replaceState(null, '', '/'); input.focus(); };
+$('clear').onclick = () => {
+  input.value = ''; autosize(); setError(''); reset();
+  history.replaceState(null, '', '/'); input.focus();
+};
 $('file').onchange = (e) => { const f = e.target.files[0]; if (f) handleImage(f); e.target.value = ''; };
 $('scan').onclick = startScan;
 $('stopScan').onclick = stopScan;
-$('toggleOpts').onclick = () => $('opts').classList.toggle('show');
+$('toggleOpts').onclick = () => { $('opts').classList.toggle('show'); $('toggleOpts').classList.toggle('on'); };
 ['digits', 'period', 'algo'].forEach((id) => $(id).addEventListener('change', () => run(undefined, { updateUrl: false })));
 
 let debounce;
 input.addEventListener('input', () => {
+  autosize();
   clearTimeout(debounce);
-  debounce = setTimeout(() => { if (input.value.trim()) run(); }, 300);
+  debounce = setTimeout(() => { if (input.value.trim()) run(); else { setError(''); reset(); } }, 300);
 });
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); run(); } });
 
@@ -402,9 +660,10 @@ box.addEventListener('drop', (e) => {
     if (q.get('period')) $('period').value = q.get('period');
     const al = (q.get('algorithm') || q.get('algo') || '').toUpperCase().replace('-', '');
     if (al) $('algo').value = al;
-    if (q.get('digits') || q.get('period') || al) $('opts').classList.add('show');
+    if (q.get('digits') || q.get('period') || al) { $('opts').classList.add('show'); $('toggleOpts').classList.add('on'); }
   }
   input.value = raw;
+  autosize();
   run(raw, { updateUrl: false });
 })();
 </script>
