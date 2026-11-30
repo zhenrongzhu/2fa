@@ -1,0 +1,14 @@
+{
+  "name": "2fa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/totp.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  }
+}
